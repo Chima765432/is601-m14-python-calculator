@@ -13,3 +13,8 @@ def register_page(request: Request):
 @router.get("/login")
 def login_page(request: Request):
     return templates.TemplateResponse(request, "login.html")
+
+
+@router.get("/dashboard")
+def dashboard_page(request: Request):
+    return templates.TemplateResponse(request, "dashboard.html")
