@@ -72,5 +72,5 @@ jobs:
         with:
           push: true
           tags: |
-            chima765432/is601-m13-python-calculator:latest
-            chima765432/is601-m13-python-calculator:${{ github.sha }}
+            chima765432/is601-m14-python-calculator:latest
+            chima765432/is601-m14-python-calculator:${{ github.sha }}
