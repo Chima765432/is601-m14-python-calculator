@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        form { display: inline-flex; flex-direction: column; width: 260px; }
+        input { margin: 5px 0; padding: 6px; }
+        button { margin-top: 10px; padding: 6px 10px; }
+        .error { color: #b00020; }
+        .success { color: #1b7f3a; }
+    </style>
+</head>
+<body>
+    <h1>Register</h1>
+    <form id="register-form" novalidate>
+        <input id="username" placeholder="Username">
+        <input id="email" type="email" placeholder="Email">
+        <input id="password" type="password" placeholder="Password (8 to 72 characters)">
+        <input id="confirm" type="password" placeholder="Confirm password">
+        <button type="submit">Create account</button>
+    </form>
+    <p id="message"></p>
+    <p><a href="/login">Already have an account? Log in</a></p>
+
+    <script>
+        const message = document.getElementById("message");
+
+        function show(text, kind) {
+            message.textContent = text;
+            message.className = kind;
+        }
+
+        function checkForm(username, email, password, confirm) {
+            if (username.length < 3) return "Username must be at least 3 characters";
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "Enter a valid email address";
+            if (password.length < 8) return "Password must be at least 8 characters";
+            if (password.length > 72) return "Password must be 72 characters or fewer";
+            if (password !== confirm) return "Passwords do not match";
+            return null;
+        }
+
+        document.getElementById("register-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirm = document.getElementById("confirm").value;
+
+            const problem = checkForm(username, email, password, confirm);
+            if (problem) {
+                show(problem, "error");
+                return;
+            }
+
+            const response = await fetch("/users/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, email, password }),
+            });
+            const data = await response.json();
+            if (response.ok) {
+                localStorage.setItem("token", data.access_token);
+                show(`Account created for ${data.user.username}`, "success");
+            } else {
+                show(data.error, "error");
+            }
+        });
+    </script>
+</body>
+</html>
