@@ -10,8 +10,8 @@ message instead of crashing. The server logs every calculation and error.
 The project also has a user and calculation API backed by PostgreSQL
 through SQLAlchemy, with Pydantic schemas for validating input and bcrypt for
 passwords. Users register and log in through the /register and /login pages,
-get a JWT, and use it to browse, read, edit, add, and delete their own
-calculations.
+get a JWT, and use the /dashboard page to browse, read, edit, add, and delete
+their own calculations.
 
 ## Setup
 
@@ -30,6 +30,7 @@ Then open:
 
 - http://localhost:8000/register to create an account
 - http://localhost:8000/login to log in
+- http://localhost:8000/dashboard to manage your calculations
 - http://localhost:8000 for the calculator page
 - http://localhost:8000/docs for the API
 
@@ -65,6 +66,20 @@ not exist. Invalid input returns 400 with an error message.
 
 Both pages show errors from the server, such as a taken email or wrong
 password, and on success store the token in localStorage under `token`.
+
+- templates/dashboard.html: the calculations page. It reads the token from
+  localStorage and uses it for every request.
+  - Browse: the table lists all of your calculations.
+  - Read: View shows one calculation with its result and when it was
+    created.
+  - Edit: Edit loads the calculation into the form, and saving sends a PUT
+    and refreshes the table.
+  - Add: fill in two numbers, pick an operation, and add it.
+  - Delete: Delete removes that row only.
+
+  Before sending anything, the form checks that both values are numbers, that
+  the operation is one of the four types, and that Divide does not have a zero
+  divisor. With no token or an invalid one, the page asks you to log in.
 
 ### Manual check with OpenAPI
 
@@ -112,11 +127,14 @@ database first:
   dividing by zero and for an empty input. The auth page tests register with
   valid data, log in and use the stored token on /calculations, and check the
   messages for a short password, a bad email, passwords that do not match, a
-  taken email, and a wrong password.
+  taken email, and a wrong password. The dashboard tests add, browse, view,
+  edit (and check the change is still there after a reload), and delete
+  calculations, and check letters, a zero divisor, a missing or fake token,
+  and reading another user's calculation.
 
-Run only the Playwright tests for the register and login pages with:
+Run only the Playwright tests for the dashboard with:
 
-    pytest tests/e2e/test_auth_pages.py
+    pytest tests/e2e/test_dashboard.py
 
 ## Models
 
@@ -139,7 +157,7 @@ Run only the Playwright tests for the register and login pages with:
 - app/routes/users.py and app/routes/calculations.py: the API routes.
 - app/auth.py: checks login credentials, creates tokens, and reads the token
   on the calculation routes.
-- app/routes/pages.py: serves the register and login pages.
+- app/routes/pages.py: serves the register, login, and dashboard pages.
 - app/database.py: the engine, session, and get_db. The connection string
   comes from DATABASE_URL and defaults to the local Compose database.
 
@@ -170,12 +188,12 @@ GitHub Actions runs on every push and pull request to main:
    or high vulnerabilities that have a fix.
 3. deploy: on main only, pushes the image to Docker Hub.
 
-Docker Hub: https://hub.docker.com/r/chima765432/is601-m13-python-calculator
+Docker Hub: https://hub.docker.com/r/chima765432/is601-m14-python-calculator
 
-    docker pull chima765432/is601-m13-python-calculator:latest
+    docker pull chima765432/is601-m14-python-calculator:latest
 
 The image needs a database. With the Compose database running, start it with:
 
     docker run -p 8000:8000 \
       -e DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:5432/fastapi_db \
-      chima765432/is601-m13-python-calculator:latest
+      chima765432/is601-m14-python-calculator:latest
